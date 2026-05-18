@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sign In — G SOUL</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2C2018">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream:      #F2E8DC;
+      --warm-white: #FAF6F0;
+      --sand:       #E8D5B7;
+      --beige:      #D4C4A8;
+      --clay:       #B5674D;
+      --dark:       #2C2018;
+      --mid:        #6B5040;
+      --muted:      #9B8070;
+      --xmuted:     #C4B4A8;
+      --gold:       #C4995A;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'Jost', system-ui, sans-serif;
+      --ease:  cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--cream);
+      font-family: var(--sans);
+      font-weight: 300;
+      color: var(--dark);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left visual panel ─────────────────────────────────── */
+    .visual-panel {
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 70%, rgba(196,153,90,0.12) 0%, transparent 55%),
+                  radial-gradient(ellipse at 75% 20%, rgba(181,103,77,0.08) 0%, transparent 50%);
+    }
+
+    /* Decorative circle */
+    .visual-panel::after {
+      content: '';
+      position: absolute;
+      width: 340px; height: 340px;
+      border: 1px solid rgba(181,103,77,0.12);
+      border-radius: 50%;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .visual-brand {
+      font-family: var(--serif);
+      font-size: 3.5rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .visual-rule {
+      width: 36px; height: 1px;
+      background: var(--clay);
+      opacity: 0.4;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+
+    .visual-tagline {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 280px;
+      position: relative;
+    }
+
+    /* ── Right form panel ──────────────────────────────────── */
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 4rem;
+      background: var(--warm-white);
+      overflow-y: auto;
+    }
+
+    .form-inner {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .form-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 3rem;
+      transition: color .3s;
+    }
+
+    .form-back:hover { color: var(--clay); }
+
+    .form-back svg {
+      width: 12px; height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .form-eyebrow {
+      font-size: 0.56rem;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .form-eyebrow::before {
+      content: '';
+      width: 16px; height: 1px;
+      background: var(--clay);
+    }
+
+    .form-title {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--dark);
+      margin-bottom: 2.5rem;
+    }
+
+    /* Toggle */
+    .form-toggle {
+      display: flex;
+      background: var(--cream);
+      border-radius: 2px;
+      padding: 3px;
+      margin-bottom: 2rem;
+      gap: 3px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 0.6rem;
+      font-family: var(--sans);
+      font-size: 0.6rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 1px;
+      transition: all .3s var(--ease);
+    }
+
+    .toggle-btn.active {
+      background: var(--dark);
+      color: var(--cream);
+    }
+
+    /* Form fields */
+    .form-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field label {
+      font-size: 0.56rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field input {
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      padding: 0.75rem 0.9rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--dark);
+      outline: none;
+      border-radius: 1px;
+      transition: border-color .3s;
+      width: 100%;
+    }
+
+    .field input:focus { border-color: var(--clay); }
+    .field input::placeholder { color: var(--xmuted); }
+
+    /* Password toggle */
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input { padding-right: 2.5rem; }
+
+    .password-eye {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--xmuted);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      transition: color .3s;
+    }
+
+    .password-eye:hover { color: var(--mid); }
+    .password-eye svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--dark);
+      color: var(--cream);
+      border: 1px solid var(--dark);
+      font-family: var(--sans);
+      font-size: 0.62rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 1px;
+      transition: background .4s, color .4s;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .submit-btn:hover {
+      background: var(--clay);
+      border-color: var(--clay);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Message */
+    .form-message {
+      padding: 0.75rem 1rem;
+      border-radius: 1px;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .form-message.error {
+      background: rgba(181,103,77,0.08);
+      border: 1px solid rgba(181,103,77,0.3);
+      color: var(--clay);
+      display: block;
+    }
+
+    .form-message.success {
+      background: rgba(100,140,80,0.08);
+      border: 1px solid rgba(100,140,80,0.3);
+      color: #4a7a3a;
+      display: block;
+    }
+
+    .form-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.25rem 0;
+      color: var(--xmuted);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+    }
+
+    .form-divider::before, .form-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--sand);
+    }
+
+    .form-footer-note {
+      font-size: 0.65rem;
+      color: var(--xmuted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .form-footer-note a {
+      color: var(--clay);
+      text-decoration: none;
+    }
+
+    /* Register-only fields (hidden in login mode) */
+    .register-only { display: none; }
+    .register-only.visible { display: flex; }
+    .name-row.register-only.visible { display: grid; }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(242,232,220,0.3);
+      border-top-color: var(--cream);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .page { grid-template-columns: 1fr; }
+      .visual-panel { display: none; }
+      .form-panel { padding: 2.5rem 1.5rem; justify-content: flex-start; padding-top: 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Visual left panel -->
+  <div class="visual-panel">
+    <div class="visual-brand">G Soul</div>
+    <div class="visual-rule"></div>
+    <p class="visual-tagline">Rooted in Ghassoul.<br>Designed for skin longevity.</p>
+  </div>
+
+  <!-- Form right panel -->
+  <div class="form-panel">
+    <div class="form-inner">
+
+      <a href="index.html" class="form-back">
+        <svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>
+        Back to G Soul
+      </a>
+
+      <p class="form-eyebrow">Your Account</p>
+      <h1 class="form-title" id="form-title">Welcome<br>back</h1>
+
+      <!-- Login / Register toggle -->
+      <div class="form-toggle" id="form-toggle">
+        <button class="toggle-btn active" id="btn-login" onclick="switchMode('login')">Sign In</button>
+        <button class="toggle-btn" id="btn-register" onclick="switchMode('register')">Create Account</button>
+      </div>
+
+      <!-- Message -->
+      <div class="form-message" id="form-message"></div>
+
+      <!-- Form -->
+      <form id="auth-form" onsubmit="handleSubmit(event)">
+        <div class="form-fields">
+
+          <!-- Name (register only) -->
+          <div class="name-row register-only" id="field-name">
+            <div class="field">
+              <label for="first-name">First Name</label>
+              <input type="text" id="first-name" placeholder="Sophie" autocomplete="given-name">
+            </div>
+            <div class="field">
+              <label for="last-name">Last Name</label>
+              <input type="text" id="last-name" placeholder="Martin" autocomplete="family-name">
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="sophie@example.com" required autocomplete="email">
+          </div>
+
+          <!-- Password -->
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" minlength="6">
+              <button type="button" class="password-eye" onclick="togglePassword()" aria-label="Show password">
+                <svg id="eye-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <a href="#" id="forgot-link" onclick="switchMode('forgot'); return false;"
+              style="font-size:0.6rem;letter-spacing:0.1em;color:var(--muted);text-decoration:none;margin-top:0.3rem;display:inline-block;transition:color .3s;"
+              onmouseover="this.style.color='var(--clay)'" onmouseout="this.style.color='var(--muted)'">
+              Forgot your password?
+            </a>
+          </div>
+
+          <!-- Confirm Password (register only) -->
+          <div class="field register-only" id="field-confirm">
+            <label for="confirm-password">Confirm Password</label>
+            <div class="password-wrap">
+              <input type="password" id="confirm-password" placeholder="••••••••" autocomplete="new-password" minlength="6">
+            </div>
+          </div>
+
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Sign In</button>
+      </form>
+
+      <div class="form-footer-note" id="footer-note">
+        Don't have an account? <a href="#" onclick="switchMode('register'); return false;">Create one</a>
+      </div>
+
+      <!-- Reset password panel (shown after clicking reset link from email) -->
+      <div id="reset-password-panel" style="display:none;">
+        <div class="form-fields">
+          <div class="field">
+            <label for="new-password">New Password</label>
+            <div class="password-wrap">
+              <input type="password" id="new-password" placeholder="••••••••" minlength="6">
+            </div>
+          </div>
+          <div class="field">
+            <label for="new-password-confirm">Confirm New Password</label>
+            <div class="password-wrap">
+              <input type="password" id="new-password-confirm" placeholder="••••••••" minlength="6">
+            </div>
+          </div>
+        </div>
+        <div class="form-message" id="reset-pw-message"></div>
+        <button class="submit-btn" onclick="setNewPassword()">Set New Password</button>
+      </div>
+
+      <!-- Forgot password form (hidden by default) -->
+      <div id="forgot-panel" style="display:none;">
+        <div class="form-fields">
+          <div class="field">
+            <label for="reset-email">Your Email Address</label>
+            <input type="email" id="reset-email" placeholder="sophie@example.com" autocomplete="email">
+          </div>
+        </div>
+        <div class="form-message" id="reset-message"></div>
+        <button class="submit-btn" onclick="sendReset()">Send Reset Link</button>
+        <div class="form-footer-note">
+          <a href="#" onclick="switchMode('login'); return false;" style="color:var(--muted);">← Back to Sign In</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Supabase init ───────────────────────────────────────────
+  const { createClient } = supabase;
+  const sb = createClient(
+    'https://zkkoiezmudvhgfqvhpuu.supabase.co',
+    'sb_publishable_lQNo8kH6-dP7BFiYhlei1w_3U5G_B2s'
+  );
+
+  let mode = 'login';
+
+  // Detect if this page load is part of a password reset flow
+  const hasAuthCode = new URLSearchParams(window.location.search).has('code');
+  const hasToken    = window.location.hash.includes('access_token');
+  const isResetFlow = hasAuthCode || hasToken;
+
+  // Handle password reset link (user clicked reset link from email)
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      document.getElementById('auth-form').style.display = 'none';
+      document.getElementById('footer-note').style.display = 'none';
+      document.getElementById('form-toggle').style.display = 'none';
+      document.getElementById('forgot-panel').style.display = 'none';
+      document.getElementById('reset-password-panel').style.display = 'block';
+      document.getElementById('form-title').innerHTML = 'Set new<br>password';
+    }
+  });
+
+  // Redirect if already logged in — but NOT during a password reset flow
+  if (!isResetFlow) {
+    sb.auth.getSession().then(({ data: { session } }) => {
+      if (session) window.location.href = 'account.html';
+    });
+  }
+
+  // ── Switch between login / register / forgot ───────────────
+  function switchMode(newMode) {
+    mode = newMode;
+    const isForgot   = mode === 'forgot';
+    const isRegister = mode === 'register';
+
+    // Show/hide main form vs forgot panel
+    document.getElementById('auth-form').style.display  = isForgot ? 'none' : 'block';
+    document.getElementById('footer-note').style.display = isForgot ? 'none' : 'block';
+    document.getElementById('forgot-panel').style.display = isForgot ? 'block' : 'none';
+    document.getElementById('form-toggle').style.display  = isForgot ? 'none' : 'flex';
+
+    if (isForgot) {
+      document.getElementById('form-title').innerHTML = 'Reset your<br>password';
+      document.getElementById('reset-message').className = 'form-message';
+      document.getElementById('reset-message').textContent = '';
+      // Pre-fill email if already typed
+      const typed = document.getElementById('email').value.trim();
+      if (typed) document.getElementById('reset-email').value = typed;
+      return;
+    }
+
+    document.getElementById('btn-login').classList.toggle('active', !isRegister);
+    document.getElementById('btn-register').classList.toggle('active', isRegister);
+
+    document.querySelectorAll('.register-only').forEach(el => {
+      el.classList.toggle('visible', isRegister);
+    });
+
+    document.getElementById('form-title').innerHTML = isRegister
+      ? 'Create your<br>account'
+      : 'Welcome<br>back';
+
+    document.getElementById('submit-btn').textContent = isRegister ? 'Create Account' : 'Sign In';
+
+    document.getElementById('footer-note').innerHTML = isRegister
+      ? 'Already have an account? <a href="#" onclick="switchMode(\'login\'); return false;">Sign in</a>'
+      : 'Don\'t have an account? <a href="#" onclick="switchMode(\'register\'); return false;">Create one</a>';
+
+    // Show/hide forgot link (login mode only)
+    document.getElementById('forgot-link').style.display = isRegister ? 'none' : 'inline-block';
+
+    clearMessage();
+    document.getElementById('password').autocomplete = isRegister ? 'new-password' : 'current-password';
+  }
+
+  // ── Set new password after clicking reset link ──────────────
+  async function setNewPassword() {
+    const pw = document.getElementById('new-password').value;
+    const confirm = document.getElementById('new-password-confirm').value;
+    const msgEl = document.getElementById('reset-pw-message');
+    if (pw.length < 6) { msgEl.textContent = 'Password must be at least 6 characters.'; msgEl.className = 'form-message error'; return; }
+    if (pw !== confirm) { msgEl.textContent = 'Passwords do not match.'; msgEl.className = 'form-message error'; return; }
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) {
+      msgEl.textContent = 'Could not update password. Please try again.';
+      msgEl.className = 'form-message error';
+    } else {
+      msgEl.textContent = '✓ Password updated! Redirecting...';
+      msgEl.className = 'form-message success';
+      setTimeout(() => window.location.href = 'account.html', 1500);
+    }
+  }
+
+  // ── Send password reset email ───────────────────────────────
+  async function sendReset() {
+    const email = document.getElementById('reset-email').value.trim();
+    const msgEl = document.getElementById('reset-message');
+    if (!email) {
+      msgEl.textContent = 'Please enter your email address.';
+      msgEl.className = 'form-message error';
+      return;
+    }
+    msgEl.textContent = 'Sending…';
+    msgEl.className = 'form-message success';
+
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/auth.html'
+    });
+
+    if (error) {
+      msgEl.textContent = 'Could not send reset email. Please try again.';
+      msgEl.className = 'form-message error';
+    } else {
+      msgEl.textContent = '✓ If this email is registered, you will receive a reset link shortly. Check your inbox and spam folder.';
+      msgEl.className = 'form-message success';
+    }
+  }
+
+  // ── Handle form submit ──────────────────────────────────────
+  async function handleSubmit(e) {
+    e.preventDefault();
+    clearMessage();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('submit-btn');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>' + (mode === 'register' ? 'Creating Account...' : 'Signing In...');
+
+    if (mode === 'register') {
+      const firstName = document.getElementById('first-name').value.trim();
+      const lastName = document.getElementById('last-name').value.trim();
+      const confirm = document.getElementById('confirm-password').value;
+
+      if (!firstName) { showMessage('Please enter your first name.', 'error'); resetBtn(); return; }
+      if (password !== confirm) { showMessage('Passwords do not match.', 'error'); resetBtn(); return; }
+      if (password.length < 6) { showMessage('Password must be at least 6 characters.', 'error'); resetBtn(); return; }
+
+      const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { first_name: firstName, last_name: lastName, full_name: `${firstName} ${lastName}` }
+        }
+      });
+
+      if (error) {
+        console.error('Signup error:', JSON.stringify(error));
+        // Timeout or SMTP error — account may have been created; try signing in
+        const { data: tryLogin, error: loginErr } = await sb.auth.signInWithPassword({ email, password });
+        if (!loginErr && tryLogin.session) {
+          window.location.href = 'account.html';
+          return;
+        }
+        showMessage(friendlyError(error.message || error.msg || JSON.stringify(error)), 'error');
+        resetBtn();
+      } else {
+        showMessage('✓ Account created! You can now sign in.', 'success');
+        setTimeout(() => switchMode('login'), 3000);
+        resetBtn();
+      }
+
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        showMessage(friendlyError(error.message), 'error');
+        resetBtn();
+      } else {
+        window.location.href = 'account.html';
+      }
+    }
+  }
+
+  function resetBtn() {
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = false;
+    btn.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+  }
+
+  function showMessage(text, type) {
+    const el = document.getElementById('form-message');
+    el.textContent = text;
+    el.className = 'form-message ' + type;
+  }
+
+  function clearMessage() {
+    const el = document.getElementById('form-message');
+    el.className = 'form-message';
+    el.textContent = '';
+  }
+
+  function friendlyError(msg) {
+    if (!msg || typeof msg !== 'string' || msg === '{}' || msg.trim() === '') return 'Connection timed out. Please try again.';
+    if (msg.includes('Invalid login credentials')) return 'Incorrect email or password. Please try again.';
+    if (msg.includes('Email not confirmed')) return 'Please confirm your email before signing in. Check your inbox.';
+    if (msg.includes('already registered') || msg.includes('already been registered') || msg.includes('Database error saving new user'))
+      return 'An account with this email already exists. Please sign in instead.';
+    if (msg.includes('rate limit') || msg.includes('over_email_send_rate_limit')) return 'Too many attempts. Please wait a moment and try again.';
+    if (msg.includes('Password should be')) return 'Password must be at least 6 characters.';
+    if (msg.includes('smtp') || msg.includes('email') || msg.includes('mail')) return 'Email sending failed. Please contact support or try again later.';
+    return msg;
+  }
+
+  // ── Password visibility toggle ──────────────────────────────
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      input.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+</script>
+
+</body>
+</html>

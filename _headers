@@ -1,0 +1,6 @@
+/shop.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/auth.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/account.html
+  Cache-Control: no-cache, no-store, must-revalidate
